@@ -9,6 +9,22 @@ New York City, fall 2002. Skate through Hell’s Kitchen, take a cab through Mid
 
 This is the game from Bijan Bowen’s Claude Opus 5.6 test. The entire game lives in [`gridlock.cpp`](gridlock.cpp). It generates the streets, vehicles, people, sound effects and music at startup.
 
+This fork adds a native **Windows port** (`win32_compat.h` + `#ifdef _WIN32` blocks in `gridlock.cpp`, preserving macOS compatibility) using Win32, WGL OpenGL 4.1 Core, GDI+, and WinMM — no external libraries required beyond MinGW-w64 (`g++`).
+
+## Run it on Windows
+
+You’ll need MinGW-w64 (`g++`). Either run `build_windows.bat` or execute in PowerShell/CMD:
+
+```sh
+g++ -std=c++17 -O2 -Wl,--stack,16777216 gridlock.cpp -o gridlock.exe \
+  -lopengl32 -lgdi32 -lgdiplus -lwinmm -luser32 -lkernel32
+.\gridlock.exe
+```
+
+- Press **F11** or **Alt+Enter** to toggle fullscreen.
+- Movement uses physical key positions (supports **AZERTY** and **QWERTY** layouts automatically).
+- Progress is saved in `%APPDATA%\GRIDLOCK 02\save.txt`.
+
 ## Run it on macOS
 
 You’ll need Apple’s Command Line Tools. If you don’t have them, run `xcode-select --install` in Terminal first.

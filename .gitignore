@@ -1,0 +1,6 @@
+gridlock
+gridlock.exe
+*.exe
+*.o
+*.obj
+*.pdb
