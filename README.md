@@ -1,99 +1,69 @@
-# GRIDLOCK '02 — Windows Port
+# GRIDLOCK '02 – Expanded
 
-New York City, fall 2002. Skate through Hell’s Kitchen, take a cab through Midtown, or cross the bridge into New Jersey. There are twelve jobs to play through and a whole city to explore between them.
+An expanded version of GRIDLOCK '02, the open-world New York game set in 2002. It runs on Windows and is still a single C++ file with no outside art or sound files.
 
-<p align="center">
-  <a href="hells-kitchen.jpg"><img src="hells-kitchen.jpg" width="49%" alt="Skating toward a block party in Hell’s Kitchen"></a>
-  <a href="midtown.jpg"><img src="midtown.jpg" width="49%" alt="Driving a yellow cab through Midtown at dusk"></a>
-</p>
+![Times Square before and after](pictures/4-times-square.jpg)
 
-## Credits & Original Project
+## Play it
 
-All credit for the game, engine, procedural world, vehicles, physics, graphics, sound effects, and music goes to the original author:
+1. Download the zip from this page's **Releases**.
+2. Unzip it. Keep `gridlock.exe` and `libwinpthread-1.dll` in the same folder.
+3. Run `gridlock.exe`.
 
-- **Original author:** **Bijan Bowen** ([Ominous Industries](https://github.com/OminousIndustries)) — *Claude Opus 5.6 test*
-- **Original repository (macOS):** [OminousIndustries/gridlock-02](https://github.com/OminousIndustries/gridlock-02)
+You need 64-bit Windows 10 or 11 and a graphics card with OpenGL 4.1. Windows may show a warning because the game isn't signed. You can read the source and build it yourself instead.
 
-The entire game lives in [`gridlock.cpp`](gridlock.cpp) (~74,500 lines of C++17) and generates every street, building, vehicle, person, sign, sound effect, and song procedurally at startup with no external assets.
+## What was added
 
-This fork adds **native Windows support** via [`win32_compat.h`](win32_compat.h) and minimal `#ifdef _WIN32` blocks in [`gridlock.cpp`](gridlock.cpp), keeping the original macOS build completely intact.
-
-## Download & Play on Windows
-
-1. Grab the latest **`gridlock.exe`** from the [Releases](https://github.com/Jfreu/gridlock-02-windows/releases) page.
-2. Double-click `gridlock.exe` to play — it is a standalone portable binary with no external DLLs or assets required.
-
-**Requirements:** Windows 10 / 11 (64-bit) and a GPU supporting **OpenGL 4.1 Core**.
-
-## Build from Source on Windows
-
-You’ll need MinGW-w64 (`g++`). If you don’t have it installed yet:
-
-```powershell
-winget install BrechtSanders.WinLibs.POSIX.UCRT
-```
-
-Then run [`build_windows.bat`](build_windows.bat) or compile directly in PowerShell:
-
-```powershell
-g++ -std=c++17 -O2 -static-libgcc -static-libstdc++ "-Wl,--stack,16777216" gridlock.cpp -o gridlock.exe "-Wl,-Bstatic" -lwinpthread "-Wl,-Bdynamic" -lopengl32 -lgdi32 -lgdiplus -lwinmm -luser32 -lkernel32
-.\gridlock.exe
-```
-
-## Build & Run on macOS
-
-The original macOS build remains unchanged. You’ll need Apple’s Command Line Tools (`xcode-select --install`).
-
-```sh
-clang++ -std=c++17 -O2 gridlock.cpp -o gridlock \
-  -framework Cocoa -framework OpenGL -framework CoreText \
-  -framework CoreGraphics -framework AudioToolbox
-./gridlock
-```
-
-## What Changed in the Windows Port
-
-| Subsystem | Original (macOS) | Windows Port |
-| --- | --- | --- |
-| Window & Input | Cocoa (Objective-C runtime) | Win32 API + raw mouse input (`WM_INPUT`) |
-| Graphics | `NSOpenGL` (OpenGL 4.1 Core) | WGL (`wglCreateContextAttribsARB`) + OpenGL 4.1 loader |
-| 2D Signage & Text | CoreGraphics / CoreText | GDI+ (`win32_compat.h`) |
-| Audio | AudioToolbox (`AudioUnit`) | WinMM (`waveOut`, stereo 44.1 kHz 16-bit PCM) |
-| Keyboard Layout | `UCKeyTranslate` physical scan codes | `MapVirtualKeyA` (auto-detects **AZERTY** / **QWERTY**) |
-| Fullscreen | `Cmd + F` | **`F11`** or **`Alt + Enter`** |
-| Saves | `~/Library/Application Support/GRIDLOCK 02/save.txt` | `%APPDATA%\GRIDLOCK 02\save.txt` |
-| Memory / Sleep | `mmap` / `munmap` / `usleep` | `VirtualAlloc` / `VirtualFree` / `Sleep` |
+- **Missions:** 32 instead of 12, with a page in the pause menu to start any of them
+- **Air:** planes, helicopters, carrier jets, a supersonic airliner and a parachute
+- **Water:** boats, speedboats, and an ocean liner and aircraft carrier you can walk around and sail
+- **Subway:** 4 lines and 16 stations with trains to ride
+- **Interiors:** shops and lobbies, three skyscrapers with every floor, the Grand Terminal, the Public Library and The Garden
+- **More to drive:** bicycles, quarry diggers, parked cars, ambulance and fire shifts
+- **Police:** a star system
+- **Weapons and physics:** six new weapons, breakable surroundings, soft-body motorbike damage and new ragdolls
+- **City life:** a home and garage, clothes and board shops, and ten businesses to buy
+- **Time and weather:** day and night, changing weather and a winter season
+- **Graphics:** new clouds, reflections, shadows, sunbeams and grass
+- **Extras:** photo mode, controller support and mouse sensitivity
 
 ## Controls
 
-Movement uses **physical key positions**, so **W A S D** on QWERTY maps automatically to **Z Q S D** on French AZERTY keyboards (and on-screen keycaps update accordingly).
+Press `Tab` in the game for the full list, which changes with what you're doing.
 
 | Key | Action |
 | --- | --- |
-| `W A S D` (`Z Q S D` AZERTY) or Arrows | Walk, drive, ride, steer |
-| Mouse | Look around (click inside the window to capture) |
-| `F` | Get in, steal, or exit a vehicle |
-| `G` | Get on or off the skateboard |
-| `Space` | Jump, ollie, hop, or handbrake |
-| `Shift` | Sprint, manual, or wheelie |
-| `J K L U I O N M` | Tricks on skateboard, BMX, and motorcycle |
-| `J` or Left Click | Punch, swing, fire |
-| `Q` or Right Click | Aim |
-| `1 2 3 4` | Fists, bat, pistol, SMG |
-| `X` | Crouch |
-| `E` | Talk, buy, answer the phone, grab a bumper on the board |
-| `Z` (physical `Z`, `W` on AZERTY) | Cinematic replay of the last trick, stunt, or crash |
-| `H` | Horn / siren |
-| `B` | Radio / music |
-| `V` | Look back |
-| `C` | Switch camera |
-| `R` | Flip back on the wheels |
-| `M` | Open the city map |
-| `F11` or `Alt + Enter` | Toggle fullscreen (Windows) |
-| `Tab` | Show all controls |
-| `Esc` or `P` | Pause |
+| `W A S D`, mouse | Move, look |
+| `F` | Get in or out of a vehicle |
+| `G` | Skateboard on or off |
+| `E` | Talk, buy, go inside |
+| `Space`, `Shift` | Jump, sprint |
+| `1` to `0`, wheel | Weapons |
+| `R` | Put a stuck vehicle back on a road |
+| `M`, `Esc` | Map, pause and options |
+| `F11` | Full screen |
 
-## Saved Progress
+## Build it
 
-- **Windows:** `%APPDATA%\GRIDLOCK 02\save.txt`
-- **macOS:** `~/Library/Application Support/GRIDLOCK 02/save.txt`
+Install MinGW-w64 (`winget install BrechtSanders.WinLibs.POSIX.UCRT`), then run `build_windows.bat`.
+
+## Contribute
+
+1. Fork this repository.
+2. Change `gridlock.cpp`, build it and play the part you changed.
+3. Open a pull request saying what you changed and how you tested it.
+
+Found a bug? Open an issue. If the game crashed, include the entry from `%APPDATA%\GRIDLOCK 02\problems.txt`.
+
+## Known limits
+
+- Only tested on Windows, on one PC. The Mac code is still in the file, but this version hasn't been built on a Mac.
+- Controller support has only been tested with simulated input.
+
+## Credits and licence
+
+- **Original game:** Bijan Bowen, [OminousIndustries/gridlock-02](https://github.com/OminousIndustries/gridlock-02), released into the public domain
+- **Windows port:** Jfreu, [gridlock-02-windows](https://github.com/Jfreu/gridlock-02-windows), including `win32_compat.h`
+- **This version:** ideas and playtesting by the repository owner, code written with Claude Opus 5.6
+
+The additions in this version are public domain too (see `LICENSE`). The Windows port had no licence file of its own when this was made, so `LICENSE` doesn't speak for Jfreu's work.
